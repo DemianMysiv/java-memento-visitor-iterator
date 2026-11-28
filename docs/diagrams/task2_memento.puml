@@ -1,0 +1,87 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+' ================= МОДЕЛЬ РЕЙСУ =================
+class FlightEntry <<Value Object>> {
+    - flightNumber: String
+    - departureTime: String
+    - gate: String
+    - runway: String
+    + FlightEntry(flightNumber: String, departureTime: String, gate: String, runway: String)
+    + getFlightNumber(): String
+    + getDepartureTime(): String
+    + getGate(): String
+    + getRunway(): String
+    + withDepartureTime(newTime: String): FlightEntry
+    + withGate(newGate: String): FlightEntry
+    + withRunway(newRunway: String): FlightEntry
+    + toString(): String
+}
+
+' ================= ВУЗЬКИЙ ІНТЕРФЕЙС ЗНІМКА =================
+interface ScheduleMemento <<Memento>> {
+    + getName(): String
+    + getCreatedAt(): String
+}
+
+' ================= РЕДАКТОР РОЗКЛАДУ =================
+class ScheduleEditor <<Originator>> {
+    - {static} TIME_FORMATTER: DateTimeFormatter
+    - flights: Map<String, FlightEntry>
+    + addFlight(flightNumber: String, departureTime: String, gate: String, runway: String): void
+    + rescheduleFlight(flightNumber: String, newTime: String): void
+    + changeGate(flightNumber: String, newGate: String): void
+    + changeRunway(flightNumber: String, newRunway: String): void
+    + save(versionName: String): ScheduleMemento
+    + restore(memento: ScheduleMemento): void
+    + printSchedule(header: String): void
+    - requireFlight(flightNumber: String): FlightEntry
+    - log(message: String): void
+}
+
+' ================= ПРИВАТНИЙ ВНУТРІШНІЙ ЗНІМОК =================
+class ScheduleSnapshot <<Concrete Memento>> {
+    - name: String
+    - createdAt: String
+    - savedFlights: Map<String, FlightEntry>
+    - ScheduleSnapshot(name: String, createdAt: String, currentFlights: Map<String, FlightEntry>)
+    + getName(): String
+    + getCreatedAt(): String
+    - getSavedFlights(): Map<String, FlightEntry>
+}
+
+' ================= ОПІКУН ІСТОРІЇ =================
+class ScheduleHistory <<Caretaker>> {
+    - {static} TIME_FORMATTER: DateTimeFormatter
+    - snapshots: Map<String, ScheduleMemento>
+    + saveSnapshot(memento: ScheduleMemento): void
+    + getSnapshot(versionName: String): ScheduleMemento
+    + printAvailableSnapshots(): void
+    - log(message: String): void
+}
+
+' ================= КЛІЄНТ =================
+class Task2Demo <<Client>> {
+    + {static} run(): void
+}
+
+' ================= ЗВ'ЯЗКИ (Relationships) =================
+
+' Реалізація вузького інтерфейсу та вкладеність приватного класу
+ScheduleSnapshot ..|> ScheduleMemento
+ScheduleEditor +-- ScheduleSnapshot : private static inner
+
+' Композиція та агрегація даних розкладу
+ScheduleEditor *--> "0..*" FlightEntry : flights
+ScheduleSnapshot o--> "0..*" FlightEntry : savedFlights
+
+' Взаємодія зі знімками
+ScheduleEditor ..> ScheduleMemento : створює / відновлює
+ScheduleHistory o--> "0..*" ScheduleMemento : snapshots
+
+' Залежності клієнта
+Task2Demo ..> ScheduleEditor : створює та редагує
+Task2Demo ..> ScheduleHistory : зберігає / отримує версії
+Task2Demo ..> ScheduleMemento : передає
+
+@enduml
