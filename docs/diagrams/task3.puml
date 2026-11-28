@@ -1,0 +1,96 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+title Діаграма класів: Шаблон Iterator (Варіант 1, Завдання 3 — Обхід пасажирів рейсу)
+
+class Passenger {
+  - fullName : String
+  - row : int
+  - seat : String
+  - infant : boolean
+  - securityNote : String
+  + Passenger(fullName : String, row : int, seat : String, infant : boolean, securityNote : String)
+  + getFullName() : String
+  + getRow() : int
+  + getSeat() : String
+  + isInfant() : boolean
+  + getSecurityNote() : String
+  + hasSecurityNote() : boolean
+  + toString() : String
+}
+
+interface PassengerCollection <<Aggregate>> {
+  + createBoardingIterator() : PassengerIterator
+  + createCateringIterator() : PassengerIterator
+  + createSecurityIterator() : PassengerIterator
+}
+
+class FlightCabin <<ConcreteAggregate>> {
+  - seatsByRow : Map<Integer, List<Passenger>>
+  - infantsWithoutSeats : List<Passenger>
+  + addPassenger(passenger : Passenger) : void
+  + getTotalPassengersCount() : int
+  + createBoardingIterator() : PassengerIterator
+  + createCateringIterator() : PassengerIterator
+  + createSecurityIterator() : PassengerIterator
+}
+
+interface PassengerIterator <<Iterator>> {
+  + hasNext() : boolean
+  + next() : Passenger
+}
+
+class BoardingIterator <<ConcreteIterator>> {
+  - traversalList : List<Passenger>
+  - cursor : int
+  + BoardingIterator(seatsByRow : Map<Integer, List<Passenger>>)
+  + hasNext() : boolean
+  + next() : Passenger
+}
+
+class CateringIterator <<ConcreteIterator>> {
+  - traversalList : List<Passenger>
+  - cursor : int
+  + CateringIterator(seatsByRow : Map<Integer, List<Passenger>>, infants : List<Passenger>)
+  + hasNext() : boolean
+  + next() : Passenger
+}
+
+class SecurityIterator <<ConcreteIterator>> {
+  - flaggedPassengers : List<Passenger>
+  - cursor : int
+  + SecurityIterator(seatsByRow : Map<Integer, List<Passenger>>, infants : List<Passenger>)
+  + hasNext() : boolean
+  + next() : Passenger
+}
+
+class Main <<Client>> {
+  - {static} TIME_FMT : DateTimeFormatter
+  - {static} log(source : String, message : String) : void
+  + {static} main(args : String[]) : void
+  + {static} runCabinTraversalDemo() : void
+}
+
+' Реалізація інтерфейсів
+FlightCabin ..|> PassengerCollection
+BoardingIterator ..|> PassengerIterator
+CateringIterator ..|> PassengerIterator
+SecurityIterator ..|> PassengerIterator
+
+' Композиція / Агрегація даних
+FlightCabin "1" o-- "0..*" Passenger : зберігає >
+BoardingIterator "1" --> "0..*" Passenger : обходить >
+CateringIterator "1" --> "0..*" Passenger : обходить >
+SecurityIterator "1" --> "0..*" Passenger : обходить >
+
+' Залежності (створення ітераторів та використання клієнтом)
+FlightCabin ..> BoardingIterator : <<creates>>
+FlightCabin ..> CateringIterator : <<creates>>
+FlightCabin ..> SecurityIterator : <<creates>>
+
+Main ..> PassengerCollection : використовує >
+Main ..> PassengerIterator : використовує >
+Main ..> Passenger : створює >
+
+@enduml
