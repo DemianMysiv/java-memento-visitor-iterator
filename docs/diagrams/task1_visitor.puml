@@ -1,0 +1,159 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+' ================= ІНТЕРФЕЙС ЕЛЕМЕНТА =================
+interface AirportElement <<Element>> {
+    + accept(visitor: AirportVisitor): void
+    + getStatusSnapshot(): String
+}
+
+' ================= КОНКРЕТНІ ЕЛЕМЕНТИ =================
+class Runway <<Concrete Element>> {
+    - code: String
+    - lengthMeters: int
+    - fireSafetyStatus: String
+    - lastMaintenanceCost: double
+    - lastReportTag: String
+    + Runway(code: String, lengthMeters: int)
+    + getCode(): String
+    + getLengthMeters(): int
+    + getFireSafetyStatus(): String
+    + setFireSafetyStatus(status: String): void
+    + getLastMaintenanceCost(): double
+    + setLastMaintenanceCost(cost: double): void
+    + getLastReportTag(): String
+    + setLastReportTag(tag: String): void
+    + accept(visitor: AirportVisitor): void
+    + getStatusSnapshot(): String
+}
+
+class Terminal <<Concrete Element>> {
+    - name: String
+    - areaSqM: int
+    - gatesCount: int
+    - fireSafetyStatus: String
+    - lastMaintenanceCost: double
+    - lastReportTag: String
+    + Terminal(name: String, areaSqM: int, gatesCount: int)
+    + getName(): String
+    + getAreaSqM(): int
+    + getGatesCount(): int
+    + getFireSafetyStatus(): String
+    + setFireSafetyStatus(status: String): void
+    + getLastMaintenanceCost(): double
+    + setLastMaintenanceCost(cost: double): void
+    + getLastReportTag(): String
+    + setLastReportTag(tag: String): void
+    + accept(visitor: AirportVisitor): void
+    + getStatusSnapshot(): String
+}
+
+class JetBridge <<Concrete Element>> {
+    - id: String
+    - cyclesCount: int
+    - fireSafetyStatus: String
+    - lastMaintenanceCost: double
+    - lastReportTag: String
+    + JetBridge(id: String, cyclesCount: int)
+    + getId(): String
+    + getCyclesCount(): int
+    + getFireSafetyStatus(): String
+    + setFireSafetyStatus(status: String): void
+    + getLastMaintenanceCost(): double
+    + setLastMaintenanceCost(cost: double): void
+    + getLastReportTag(): String
+    + setLastReportTag(tag: String): void
+    + accept(visitor: AirportVisitor): void
+    + getStatusSnapshot(): String
+}
+
+class FuelStorage <<Concrete Element>> {
+    - tankId: String
+    - capacityLiters: int
+    - fireSafetyStatus: String
+    - lastMaintenanceCost: double
+    - lastReportTag: String
+    + FuelStorage(tankId: String, capacityLiters: int)
+    + getTankId(): String
+    + getCapacityLiters(): int
+    + getFireSafetyStatus(): String
+    + setFireSafetyStatus(status: String): void
+    + getLastMaintenanceCost(): double
+    + setLastMaintenanceCost(cost: double): void
+    + getLastReportTag(): String
+    + setLastReportTag(tag: String): void
+    + accept(visitor: AirportVisitor): void
+    + getStatusSnapshot(): String
+}
+
+' ================= ІНТЕРФЕЙС ВІДВІДУВАЧА =================
+interface AirportVisitor <<Visitor>> {
+    + visitRunway(runway: Runway): void
+    + visitTerminal(terminal: Terminal): void
+    + visitJetBridge(jetBridge: JetBridge): void
+    + visitFuelStorage(fuelStorage: FuelStorage): void
+}
+
+' ================= КОНКРЕТНІ ВІДВІДУВАЧІ =================
+class MaintenanceCostVisitor <<Concrete Visitor>> {
+    - totalCost: double
+    + visitRunway(runway: Runway): void
+    + visitTerminal(terminal: Terminal): void
+    + visitJetBridge(jetBridge: JetBridge): void
+    + visitFuelStorage(fuelStorage: FuelStorage): void
+    + getTotalCost(): double
+    - log(message: String): void
+}
+
+class FireSafetyVisitor <<Concrete Visitor>> {
+    + visitRunway(runway: Runway): void
+    + visitTerminal(terminal: Terminal): void
+    + visitJetBridge(jetBridge: JetBridge): void
+    + visitFuelStorage(fuelStorage: FuelStorage): void
+    - log(message: String): void
+}
+
+class AviationAuthorityReportVisitor <<Concrete Visitor>> {
+    - reportLines: List<String>
+    + visitRunway(runway: Runway): void
+    + visitTerminal(terminal: Terminal): void
+    + visitJetBridge(jetBridge: JetBridge): void
+    + visitFuelStorage(fuelStorage: FuelStorage): void
+    + getReportLines(): List<String>
+    - log(message: String): void
+}
+
+' ================= КЛІЄНТ =================
+class Task1Demo <<Client>> {
+    + {static} run(): void
+    - {static} printState(infrastructure: List<AirportElement>): void
+    - {static} log(message: String): void
+}
+
+' ================= ЗВ'ЯЗКИ (Relationships) =================
+
+' Реалізація інтерфейсу елемента
+Runway ..|> AirportElement
+Terminal ..|> AirportElement
+JetBridge ..|> AirportElement
+FuelStorage ..|> AirportElement
+
+' Реалізація інтерфейсу відвідувача
+MaintenanceCostVisitor ..|> AirportVisitor
+FireSafetyVisitor ..|> AirportVisitor
+AviationAuthorityReportVisitor ..|> AirportVisitor
+
+' Подвійна диспетчеризація
+AirportElement ..> AirportVisitor : приймає (accept)
+AirportVisitor ..> Runway : відвідує
+AirportVisitor ..> Terminal : відвідує
+AirportVisitor ..> JetBridge : відвідує
+AirportVisitor ..> FuelStorage : відвідує
+
+' Залежності клієнта
+Task1Demo ..> AirportElement : обходить ("0..*")
+Task1Demo ..> MaintenanceCostVisitor : створює
+Task1Demo ..> FireSafetyVisitor : створює
+Task1Demo ..> AviationAuthorityReportVisitor : створює
+
+@enduml
