@@ -2,13 +2,13 @@ package org.example;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("--- Демонстрація Завдання 1 (Дем'ян — Visitor) ---");
+        System.out.println("--- Демонстрація Завдання 1 (Visitor) ---");
         runSituation1();
 
-        System.out.println("\n--- Демонстрація Завдання 2 (Дем'ян — Memento) ---");
+        System.out.println("\n--- Демонстрація Завдання 2 (Memento) ---");
         runSituation2();
 
-        System.out.println("\n--- Демонстрація Завдання 3 (Едуард — Iterator) ---");
+        System.out.println("\n--- Демонстрація Завдання 3 (Iterator) ---");
         runSituation3();
     }
 
@@ -21,6 +21,6 @@ public class Main {
     }
 
     public static void runSituation3() {
-        // org.example.task3.Task3Demo.run();
+        // Якщо у task3 є Task3Demo.run() або окремий метод — підключимо після перевірки класів task3
     }
 }
